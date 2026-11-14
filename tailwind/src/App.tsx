@@ -5,8 +5,24 @@ import Button from './Button';
 const App = () => {
     const [active, setActive] = useState(false);
 
+    const [darkMode, setDarkMode] = useState(false);
+
     return (
         <div className='flex flex-col gap-8 p-4 px-2'>
+            <div className={cn(darkMode && 'dark', 'bg-first border border-second text-fourth')}>
+                <p>다크모드 div</p>
+                <button
+                    className={cn(
+                        'bg-white p-2 border hover:bg-yellow-200 active:bg-red-600 cursor-pointer',
+                    )}
+                    onClick={() => {
+                        setDarkMode((prev) => !prev);
+                    }}
+                >
+                    다크모드
+                </button>
+            </div>
+
             <div className='p-4 transition border group hover:shadow-md hover:border-blue-500 rounded-xl'>
                 <h2 className='font-semibold group-hover:text-blue-500'>Book Title</h2>
 
