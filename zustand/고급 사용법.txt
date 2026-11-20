@@ -1,0 +1,174 @@
+여기서부터는 실제 프로젝트에서 코드 품질과 유지보수성을 높이는 패턴입니다.
+
+Store를 여러 Slice로 분리하기
+
+Slice 패턴
+
+
+import {create} from 'zustand';
+
+interface Alarm{
+    id: string;
+    hour: number;
+    minute: number;
+    enabled: boolean;
+}
+
+interface AlarmSlice {
+    alarms: Alarm[];
+
+    addAlarm: (alarm: Alarm) => void;
+    removeAlarm: (id: string) => void;
+}
+
+interface AlarmSettingSlice {
+    toggleAlarm: (id: string) => void;
+}
+
+type AlarmStore = AlarmSlice & AlarmSettingSlice;
+
+
+각 Slice를 별도로 저장합니다.
+
+
+const createAlarmSlice = (set : any): AlarmSlice =>({
+    alarms: [],
+    
+    addAlarm: (alarm) => set((state : AlarmStore) => ({
+        alarms: [...state.alarms, alarm],
+    })),
+
+    removeAlarm: (id) => set((state: AlarmStore) => ({
+        alarms: state.alarms.filter(
+            (alarm) => alarm.id !== id
+        )
+    }))
+})
+
+
+const createAlarmSettingSlice = (set: any): AlarmSettingSlice => ({
+    toggleAlarm: (id) => set((state: AlarmStore) => ({
+        alarms: state.alarms.map((alarm) => 
+        alarm.id === id 
+            ? {...alarm, enabled: !alarm.enabled}
+            : alarm
+        ),
+    })),
+});
+
+
+최종적으로 합칩니다.
+
+
+export const useAlarmStore = create<AlarmStore>()(
+    (...args) => ({
+        ...createAlarmSlice(...args),
+        ...createAlarmSettingSlice(...args),
+    })
+)
+
+
+
+Zustand는 비동기 함수도 자연스럽게 사용할 수 있습니다.
+
+
+interface UserState{
+    user: User | null;
+    loading: boolean;
+    error: string | null;
+
+    fetchUser : () => Promise<void>;
+}
+
+
+export const useUserStor = create<UserState> () (
+    (set) => ({
+        user: null,
+        loading: false,
+        error: null,
+
+        fetchUser: async () => {
+            set({
+                loading: true,
+                error: null,
+            });
+
+            try{
+                const res = await fetch('/api/user');
+
+                if(!res.ok){
+                    throw new Error('사용자 조회 실패');
+                }
+
+                const user = await res.json();
+
+                set({
+                    user,
+                    loading:false,
+                });
+            }catch(error){
+                set({
+                    loading:false,
+                    error:error instanceof Error ? error.message : '알 수 없는 오류',
+                })
+            }
+        }
+    })
+)
+
+
+
+Subscribe
+
+React 컴포넌트가 아닌 곳에서도 Store의 상태 변경을 감지할 수 있습니다.
+
+
+const unsubscribe = useAlarmStore.subscribe(
+    (state) => state.alarms,
+    (alarms, prevAlarms) => {
+        console.log('알람 변경:', alarms);
+    }
+)
+
+
+위처럼 Selector를 이용한 구독은 subscribeWithSelector Middleware를 적용해야 합니다.
+
+
+import {subscribeWithSelector} from 'zustand/middleware';
+
+export const useAlarmStore = create<AlarmStore>()(
+    subscribeWithSelector((set)=> ({
+        alarms: [],
+        ...
+    }))
+)
+
+
+구독을 해제할 때는
+
+
+unsubscribe();
+
+
+
+
+Zustand와 TanStack Query의 역할 분리
+
+// 클라이언트 상태
+{
+    theme: 'dark',
+    selectedTab: 'home',
+    isAlarmModalOpen: false,
+}
+
+// 서버 상태
+{
+    user : {...},
+    alarms: [...],
+    questions: [...],
+}
+
+
+서버에 존재하는 데이터를 Zustand에 복사해서 관리하기 시작하면 두 상태의 동기화를 직접 책임져야 합니다.
+가능하면 서버 데이터는 TanStack Query가 관리하도록 하는 편이 좋ㅅ습니다.
+

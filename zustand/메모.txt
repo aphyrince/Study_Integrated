@@ -1,0 +1,416 @@
+Zustand Store는 React 컴포넌트가 없어도 작동함.
+
+set : 상태 변경
+get : 현재 Store 상태 조회
+
+Action 내부에서 get()을 사용하면 컴포넌트의 상태를 전달하지 않아도 됩니다.
+
+
+const {name, age} = useUserStore(s=> ({name:s.name , age:s.age}))
+
+Selector가 호출될 때마다 새로운 객체를 반환.
+
+객체는 내용이 같더라도 참조가 다르면 Object.is 비교에서 다른 값으로 판단.
+
+Zustand 최신 버전에서는 useShallow를 활용하는 방법이 있음.
+
+제일 단순한 방법은 필요한 값마다 Selector를 사용하는 것.
+
+
+Derived State란 기존 상태를 이용해서 계산할 수 있는 값.
+
+interface Alarm{
+    id:string;
+    enabled:boolean;
+    hour:number;
+    minute:number;
+}
+
+interface AlarmState{
+    alarms:Alarm[];
+    enabledAlarmCount:number;
+}
+
+알람을 추가하거나 삭제하거나 활성화할 때마다 enabledAlarmCount도 업데이트해야 함.
+동기화가 어긋날 가능성이 생김.
+
+const enabledAlarmCount = useAlarmStore(
+    (s) => 
+        s.alarms.filter((alarm) => alarm.enabled).length
+);
+
+원본 상태만 저장하고 파생 데이터는 계산하는 것.
+다만 계산 비용이 매우 크다면 별도 메모이제이션을 고려할 수 있음.
+
+
+
+컴포넌트가 아닌 일반 함수에서 값을 읽을 때는 React의 구독 기능이 작동 X.
+그냥 그 순간의 상태를 읽는 것.
+
+따라서 일반 함수에서 최신 상태가 필요하다면 함수가 실행되는 시점에 getState()를 호출.
+
+
+
+zustand Middleware
+
+Middleware는 Store의 기본 기능을 확장하는 기능.
+
+persist     상태 영구 저장
+devtools       Redux DevTools 연동
+immer           편리한 불변 상태 업데이트
+subscribeWithSelector   특정 상태만 구독
+combine     상태와 Action 분리.
+
+
+interface State{
+    user : {
+        profile : {
+            name: string;
+            age: number;
+        }
+    }
+}
+
+set((state)=>({
+    user: {
+        ...state.user,
+        profile: {
+            ...state.user.profile,
+            name: '철수',
+        }
+    }
+}))
+
+중첩 구조가 복잡할 수록 코드가 길어짐.
+
+Immer를 사용하면 다음처럼 작성할 수 있음.
+
+import {immer} from 'zustand/Middleware/immer' ;
+
+export const useUserStore = create<State>()(
+    immer((set)=>({
+        user:{
+            profile:{
+                name: '영희',
+                age:26,
+            },
+        },
+
+        updateName: (name) => set((state) => {
+            state.user.profile.name = name;
+        })
+    }))
+);
+
+마치 직접 수정하는 것처럼 보이지만 Immer가 내부적으로 변경 사항을 추적하고 새로운 불변 객체를 만들어줌.
+
+
+persist는 Zustand의 상태를 앱을 종료하거나 새로고침해도 유지할 수 있도록 저장하는 Middleware.
+
+일반적인 Zustand Store는 메모리에 상태를 보관.
+앱을 종료하면 메모리의 상태는 사라집니다.
+
+Persist는 상태 변경을 감지하고 Storage에 데이터를 저장.
+앱을 다시 실행하면 Storage에서 데이터를 읽어 Store에 복원.
+
+웹에서는 기본적으로 LocalStorage를 사용.
+
+
+import {create} from 'zustand';
+import {persist} from 'zustand/middleware;
+
+interface CounterState{
+    count:number;
+    increase : () => void;
+}
+
+export const useCounterStore = create<CounterState>()(
+    persist(
+        (set) => ({
+            count: 0,
+            increase : () => set((state)=>({
+                count:state.count + 1,
+            })),
+        }),
+        {
+            name:'counter-storage',
+        }
+    )
+)
+
+이제 conunt가 변경되면 자동으로 저장됩니다.
+다음 실행 시에도 이전 값이 복원됩니다.
+여기서 name은 Storage에 저장되는 고유한 키.
+다른 Store와 이름이 중복되지 않도록 관리해야 함.
+
+
+React Native에는 웹의 LocalStorage가 기본적으로 존재 X.
+Expo 프로젝트에서는 일반적으로 AsyncStorage를 사용.
+
+npx expo install @react-native-async-storage/async-storage
+
+
+import {create} from zustand;
+import {persist, createJSONStorage} from 'zustand/middleware;
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface ThemeState {
+    theme: 'system' | 'light' | 'dark' ;
+    setTheme : (theme: ThemeState['theme']) => void;
+}
+
+export const useThemeStroe = create<ThemeState>()(
+    persist(
+        (set) => ({
+            theme:'system',
+            setTheme: (theme) => set({theme}),
+        }),
+        {
+            name:'theme-storage',
+            storage: createJSONStorage(
+                ()=>AsyncStorage
+            )
+        }
+    )
+)
+
+여기서 createJSONStorage() 는 JSON 직렬화와 역직렬화를 처리하는 Storage Adapter를 만들어 줍니다.
+AsyncStorage 자체는 문자열을 저장하므로 객체를 JSON으로 변환해야 합니다.
+Zustand가 이 과정을 대신 처리해 주는 것입니다.
+
+
+Partialize - 저장할 상태 선택하기
+
+Store에 있는 모든 상태를 저장할 필요는 없습니다.
+
+interface UserState{
+    user:User | null;
+    accessToken:string | null;
+    isLoading: boolean;
+    error : string | null;
+
+    setUser: (user:User) => void;
+}
+
+
+이 중에서 실제로 저장할 필요가 있는 데이터만 선택할 수 있습니다.
+
+
+export const userUserStore = create<UserState>()(
+    persist(
+        (set) => ({
+            user : null,
+            accessToken : null,
+            isLoading:false,
+            error : null,
+
+            setUser : (user) => set({user}),
+        }),
+        {
+            name: 'user-storage',
+
+            partialize: (state) => ({
+                user: state.user
+            })
+        }
+    )
+)
+
+이제 user만 저장됩니다.
+
+isLoading, error, accessToken 등은 저장 대상에서 제외됩니다.
+
+Action 함수는 JSON 직렬화 대상이 아니므로 일반적으로 저장 데이터에서 제외되지만, 
+partialize를 통해 저장할 상태를 명시하는 것이 좋습ㄴ디ㅏ.
+
+추천하는 원칙 : 영구적으로 유지해야 할 데이터와 일시적인 UI 상태를 구분하세요.
+
+참고로 인증 토큰이나 민감한 정보는 일반 AsyncStorage에 무조건 저장하지 않는 것이 좋습니다.
+Expo에서는 expo-secure-store 같은 보안 저장소를 고려해야 합니다.
+
+
+
+Hydration
+
+Persist를 사용할 때 반드시 이해해야 하는 개념.
+Hydration은 저장된 데이터를 읽어서 Store에 복원하는 과정.
+특히 AsyncStorage는 비동기 Storage.
+따라서 앱이 실행되었다고 해서 저장된 상태가 즉시 복원되는 것은 아닙니다.
+
+앱 실행
+Zustand Store 생성
+초기 상태 : theme = system
+React 컴포넌트 렌더링
+AsyncStorage에서 데이터 읽기
+저장된 상태 복원
+theme = dark
+React 컴포넌트 업데이트
+
+
+이런 현상을 방지하려면 Hydration이 완료되기 전까지 화면을 표시하지 않도록 처리할 수 있습니다.
+
+Hydration 완료 여부 관리하기
+
+interface ThemeState{
+    theme: 'system' | 'light' | 'dark';
+    hydrated : boolean;
+
+    setTheme : (theme: ThemeState['theme']) => void;
+}
+
+Persist 설정에 onRehydrateStorage 추가.
+
+
+export const useThemeStroe = create<ThemeState>()(
+    persist(
+        (set) => ({
+            theme : 'system',
+            hydrated : false,
+
+            setTheme: (theme) => set({theme}),
+        }),
+        {
+            name: 'theme-storage',
+
+            storage: createJSONStorage(
+                ()=> AsyncStorage
+            ),
+
+            partialize : (state)=>({
+                theme: state.theme,
+            }),
+
+            onRehydrateStorage: () => (state,error) => {
+                if(error){
+                    console.error(error);
+                }
+
+                state?.setHydrated(true);
+            }
+        }
+    )
+)
+
+
+위 코드에는 setHydrated Action이 필요하므로 인터페이스와 초기 상태에도 추가해야 합니다.
+
+
+interface  ThemeState{
+    theme : 'system' | 'light' | 'dark';
+    hydrated : boolean;
+
+    setTheme ( theme: ThemeState['theme'] ) => void;
+    setHydrated : (hydrated : boolean) => void;
+}
+
+...
+hydrated: false,
+
+setHydrated: (hydrated) => set({ hydrated }),
+...
+
+
+이제 루트 레이아웃에서 확인할 수 있습니다.
+
+function RootLayout(){
+    const hydrated = useThemeStroe(s => s.hydrated);
+
+    if(!hydrated) {
+        return null;
+    }
+
+    return <App />;
+}
+
+
+이렇게 하면 저장된 테마가 복원되기 전에 앱이 렌더링되는 것을 방지할 수 있습니다.
+다만 null 대신 Splash Screen을 유지하는 방법도 좋습니다.
+Expo에서는 expo-splash-screen을 이용해 Hydration이 끝날 때까지 네이티브 스플래시 화면을 유지할 수 있습니다.
+
+참고로 partialize로 hydrated를 제외해도 onRehydrateStorage에서 상태를 변경하는 데는 문제가 없습니다.
+
+
+
+Version과 Migrate
+
+앱을 개발하다 보면 Store의 데이터 구조가 바뀔 수 있습니다.
+
+interface User { 
+    name: string;
+}
+
+interface User {
+    firstName : string;
+    lastName : string;
+}
+
+그런데 기존 사용자의 기기에는 이전 데이터가 저장되어 있습니다.
+이때 기존 데이터를 새로운 구조로 변환해야 합니다.
+
+Persist의 version 과 migrate 를 이용합니다.
+
+
+persist(
+    (set) => ({
+        user: {
+            firstName : '',
+            lastName : '',
+        },
+    }),
+    {
+        name: 'user-storage',
+
+        version: 2,
+        migrate: (persistedState, version) => {
+            if(version === 1) {
+                const oldState => persistedState as [
+                    user : { name : string };
+                ];
+
+                const [firstName, ... lastName] = oldState.user.name.split(' ');
+
+                return {
+                    user : {
+                        firstName,
+                        lastName : lastName.join(' '),
+                    },
+                };
+            }
+
+            return persistedState as UserState;
+        }
+    }
+)
+
+기존 저장 데이터의 버전이 현재 Store의 버전과 다르면 migrate가 호출됩니다.
+실제로는 데이터 검증과 예외 처리를 추가하는 것이 좋습니다.
+앱을 업데이트할 때 기존 사용자 데이터를 유지할 수 있다는 점에서 상당히 유용합니다.
+
+Persist 유용한 옵션 
+
+    partialize : 저장할 데이터 선택
+    version : 데이터 버전 관리
+    migrate : 이전 데이터 변환
+    merge : 저장 데이터와 초기 상태 병합 방식 지정
+    onRehydrateStorage : Hydration 시작 및 완료 시점 처리
+    skipHydration : 자동 Hydration 비활성화
+    rehydrate() : 수동 Hydration
+    clearStorage() : 저장된 데이터 삭제
+
+
+
+특히 merge를 알아두시면 좋습니다.
+기본적으로 Persist는 저장된 상태와 현재 초기 상태를 병합합니다.
+그런데 중첩 객체의 경우 기본 병합은 깊은 병합이 아닙니다.
+따라서 구조가 복잡하다면 직접 병합 규칙을 작성할 수 있습니다.
+
+
+merge : (persistedState, currentState) => ({
+    ...currentState,
+    ...(persistedState as Partial<UserState>),
+})
+
+
+이 예시는 최상위 수준의 병합입니다.
+중첩된 객체까지 유지하려면 해당 객체의 병합 로직을 별도로 작성해야 합니다.
+
