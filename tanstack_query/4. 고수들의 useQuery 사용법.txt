@@ -1,0 +1,126 @@
+queryFn 을 컴포넌트 밖으로 분리하기.
+
+
+다음 코드는 동작하지만 컴포넌트가 API 구현까지 책임지고 있습니다.
+
+useQuery({
+    queryKey: ['books'],
+    queryFn: async () => {
+        const res = await fetch('/api/books');
+        return res.json();
+    },
+});
+
+
+실무에서는 API 호출과 Query 관리를 분리합니다.
+
+
+// api/books.ts
+
+export async function getBooks() {
+    const res = await fetch('/api/books');
+
+    if(!res.ok){
+        throw new Error('Failed to fetch books');
+    }
+
+    return res.json();
+}
+
+
+// queries/book.queries.ts
+
+export const bookQueries = {
+    list: () => 
+        queryOptions({
+            queryKey: bookKeys.lists(),
+            queryFn: getBooks,
+        })
+};
+
+
+이렇게 하면 API 호출을 다른 곳에서도 재사용할 수 있고 테스트하기도 쉬워집니다.
+
+
+
+### Query Function Context 활용하기
+
+
+Query Function 에는 여러 정보가 전달됩니다.
+
+queryFn: ({queryKey, signal}) => {
+    ...
+}
+
+
+특히 signal 이 중요합니다.
+
+
+export const bookQueries = {
+    detail: (id: string) =>
+        queryOptions({
+            queryKey: bookKeys.detail(id),
+
+            queryFn: async ({ signal }) => {
+                const res = await fetch(`/api/books/${id}`, {
+                    signal,
+                });
+
+                if (!res.ok) {
+                    throw new Error('Failed to fetch book');
+                }
+
+                return res.json();
+            }
+        })
+}
+
+
+signal을 전달하면 TanStack Query 가 제공하는 취소 신호를 fetch에 연결할 수 있습니다.
+
+예를 들어 사용자가 책 상세 페이지에 진입했다가 응답이 오기 전에 다른 페이지로 이동하는 경우 요청 취소를 활용할 수 있습니다.
+
+단, 실제 취소 동작과 캐시 처리 방식은 Query 의 구독 상태 및 설정에 따라 달라집니다.
+
+
+
+### enabled를 활용한 종속 Query
+
+어떤 데이터를 가져오기 위해 먼저 다른 데이터가 필요한 상황이 있습니다.
+
+    예를 들어 사용자 정보를 먼저 가져오고, 사용자 ID를 통해 책 목록을 가져오는 경우입니다.
+
+const userQuery = useQuery({
+    queryKey: ['user'],
+    queryFn: getUser,
+});
+
+const booksQuery = useQuery({
+    queryKey: ['books', userQuery.data?.id],
+
+    queryFn: () => getBooksByUser(userQuery.data!.id),
+
+    enabled: !!userQuery.data?.id,
+});
+
+
+enabled가 false라면 조건이 충족될 때까지 자동 실행되지 않습니다.
+
+
+
+### select로 필요한 데이터만 추출하기.
+
+서버에서 받은 데이터 중 일부만 컴포넌트에서 사용하고 싶을 때 유용합니다.
+
+const { data: bookTitles } = useQuery({
+    ...bookQueries.list({}),
+
+    select: (books) =>
+        books.map((book) => book.title),
+});
+
+
+여기서 알아두실 점은 select가 캐시 자체의 원본 데이터를 변경하는 것이 아니라, 해당 Query Observer에 반환되는 데이터를 변환한다는 것입니다.
+
+같은 Query를 사용하는 다른 컴포넌트는 원본 데이터를 받을 수 있습니다.
+

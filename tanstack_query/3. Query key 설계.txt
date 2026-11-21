@@ -1,0 +1,136 @@
+useQuery({
+    queryKey: ['books'],
+    queryFn: fetchBooks,
+})
+
+프로젝트가 커지면 Query Key가 여러 파일에 흩어지고 관리하기 어려워짐.
+
+
+실무에서는 Query Key를 별도의 파일에서 중앙 관리하는 패턴을 많이 사용.
+
+
+Query Key Factory
+
+(예시) 책관리 앱
+
+    src/
+        api/
+            books.ts
+        queries/
+            book.keys.ts
+            book.queries.ts
+        hooks/
+            useBooks.ts
+        components/
+            BookList.tsx
+
+
+먼저 Query Key를 정의.
+
+// queries/book.keys.ts
+
+export const bookKeys = {
+    all: ['books'] as const,
+
+    lists: () => [...bookKeys.all, 'list'] as const,
+
+    list: (filters: {
+        category?: string;
+        page?: number;
+    }) => [...bookKeys.lists(), filters] as const,
+
+    details: () => [...bookKeys.all, 'detail'] as const,
+
+    detail: (id: string) => [...bookKeys.details(), id] as const,
+}
+
+이렇게 하면 다음과 같은 Query Key가 만들어집니다.
+
+bookKeys.all
+    -> ['books']
+
+bookKeys.lists()
+    -> ['books', 'list']
+
+bookKeys.list({category: 'frontend'})
+    -> ['books', 'list', {category: 'frontend'}]
+
+bookKeys.detail('123')
+    -> ['books', 'detail', '123']
+
+
+
+가장 좋은 점은 특정 범위의 캐시만 무효화할 수 있다는 것입니다.
+
+// 모든 책 관련 Query 무효화
+queryClient.invalidateQueries({
+    queryKey: bookKeys.all,
+});
+
+// 책 목록 관련 Query만 무효화
+queryClient.invalidateQueries({
+    queryKey: bookKeys.lists(),
+});
+
+// 특정 책의 상세 Query만 무효화
+queryClient.invalidateQueries({
+    queryKey: bookKeys.detail('123'),
+    exact: true,
+})
+
+
+
+Query Options Factory
+
+한 단계 더 나아가면 queryOptions()를 활용합니다.
+
+// queries/book.queries.ts
+
+import { queryOptions } from '@tanstack/react-query';
+import { bookKeys } from './book.keys';
+import { getBooks, getBook } from '../api/books';
+
+export const bookQueries = {
+    list: (filters: {
+        category?: string;
+        page?: number;
+    }) => 
+        queryOptions({
+            queryKey: bookKeys.list(filters),
+            queryFn: () => getBooks(filters),
+            staleTime: 60_000,
+        }),
+
+    detail: (id: string) => 
+        queryOptions({
+            queryKey: bookKeys.detail(id),
+            queryFn: () => getBook(id),
+            staleTime: 60_000,
+        }),
+};
+
+
+컴포넌트에서는 다음처럼 사용합니다.
+
+const query = useQuery(
+    bookQueries.list({category: 'frontend'})
+);
+
+
+이 패턴의 진짜 장점은 컴포넌트 외부에서도 동일한 Query 설정을 재사용할 수 있다는 것입니다.
+
+// 캐시가 있으면 즉시 사용하고, 없으면 가져오기
+
+const books = await queryClient.ensureQueryData(
+    bookQueries.list({category: 'frontend'})
+)
+
+
+또는 미리 데이터를 가져올 수도 있습니다.
+
+await queryClient.prefetchQuery(
+    bookQueries.list({category: 'frontend'})
+);
+
+
+이런 식으로 Query 정의를 하나의 객체로 관리하면 컴포넌트, 라우터, 서버 프리패칭에서 동일한 설정을 재사용할 수 있습니다.

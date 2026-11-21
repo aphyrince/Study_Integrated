@@ -1,0 +1,41 @@
+현재 Expo 프로젝트에서도 TanStack Query를 사용할 수 있습니다.
+
+다만 웹과 React Native에는 차이가 있습니다.
+
+웹에서는 브라우저의 포커스 이벤트를 통해 화면이 다시 활성화되었는지 감지하지만, React Native에서는 AppState를 사용해야 합니다.
+
+
+React Native에서는 다음과 같이 연결할 수 있습니다.
+
+import { AppState, Platform } from 'react-native';
+import { focusManager, onlineManager } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
+
+// 앱이 foreground로 돌아왔을 때 포커스 상태 갱신
+focusManager.setEventListener((handleFocus) => {
+    const subscription = AppState.addEventListener(
+        'change',
+        (state) => {
+            handleFocus(status === 'active');
+        }
+    );
+
+    return () => subscription.remove();
+})
+
+// 네트워크 연결 상태 감지
+onlineManager.setEventListener((setOnline) => {
+    return NetInfo.addEventListener((state) => {
+        setOnline(
+            !!state.isConnected && !!state.isInternetReachable
+        );
+    });
+});
+
+
+@react-native-community/netinfo 가 필요합니다.
+
+
+이렇게 설정하면 앱이 백그라운드에 있다가 다시 활성화되었을 때 stale Query를 갱신하는 등의 동작을 구현할 수 있습니다.
+
+참고로 React Native에서는 브라우저의 window가 없으므로 refetchOnWindowFocus를 웹과 동일한 방식으로 생각하면 안됩니다.

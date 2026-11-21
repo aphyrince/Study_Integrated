@@ -1,0 +1,117 @@
+### Pagination
+
+페이지 번호에 따라 데이터를 가져오는 방식입니다.
+
+const [page, setPage] = useState(1);
+
+const booksQuery = useQuery({
+    queryKey: ['books', { page }],
+    queryFn: () => getBooks({ page }),
+    placeholderData: (previousData) => previousData,
+});
+
+
+placeholderData를 이용하면 다음 페이지를 가져오는 동안 이전 페이지의 데이터를 유지할 수 있습니다.
+
+
+<button
+    disabled={page === 1}
+    onClick={() => setPage((p) => p - 1)}
+>
+    이전
+</button>
+
+<button
+    onClick={() => setPage((p) => p + 1)}
+>
+    다음
+</button>
+
+이때 isPlaceholderData를 확인하면 현재 화면의 데이터가 이전 페이지에서 유지되고 있는지 알 수 있습니다.
+
+
+
+### Infinite Query
+
+무한 스크롤을 구현할 때 사용하는 기능입니다.
+
+import { useInfiniteQuery } from '@tanstack/react-query';
+
+const booksQuery = useInfiniteQuery({
+    queryKey: ['books', 'infinite'],
+
+    queryFn: ({ pageParam }) => getBooks({ cursor: pageParam }),
+
+    initialPageParam: null as string | null,
+        
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+});
+
+
+다음 페이지를 가져올 때는 다음 함수를 호출합니다.
+
+bookQuery.fetchNextPage();
+
+
+전체 데이터는 다음과 같이 접근.
+
+const books = booksQuery.data?.pages.flatMap(
+    (page) => page.items
+);
+
+
+
+### Prefetching
+
+사용자가 페이지에 들어오기 전에 데이터를 미리 가져오는 기능.
+
+예를 들어 책 목록에서 상세 페이지에 진입할 가능성이 높은 책의 데이터를 미리 가져올 수 있습니다.
+
+const queryClient = useQueryClient();
+
+function handleMouseEnter(id: string) {
+    queryClient.prefetchQuery(
+        bookQueries.detail(id)
+    );
+}
+
+
+<a
+    href={`/books/${book._id}`}
+    onMouseEnter={() => handleMouseEnter(book._id)}
+>
+    {book.title}
+</a>
+
+
+
+### useSuspenseQuery
+
+React Suspense와 함께 사용하는 Query입니다.
+
+
+import { useSuspenseQuery } from '@tanstack/react-query';
+
+funtion BookList() {
+    const { data } = useSuspenseQuery(
+        bookQueries.list({})
+    );
+
+    return (
+        <ul>
+            {data.map((book) => (
+                <li key={book._id}>{book.title}</li>
+            ))}
+        </ul>
+    )
+}
+
+
+상위 컴포넌트에서 Suspense를 사용합니다.
+
+<Suspense fallback={<p>Loading...</p>}>
+    <BookList />
+</Suspense>
+
+
+일반 useQuery와 달리 useSuspenseQuery에서는 데이터가 준비된 상태를 전제로 코드를 작성할 수 있습니다.

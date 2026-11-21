@@ -1,0 +1,69 @@
+React, Next.js, Expo 모두 사용 가능.
+
+npm install @tanstack/react-query;
+
+
+먼저 QueryClient를 생성하고 애플리케이션에 Provider를 등록.
+
+
+//lib/query-client.ts
+
+import { QueryClient } from '@tanstack/react-query';
+
+export const queryClient = new QueryClient({
+    defaultOptions:{
+        queries:{
+            staleTime: 1000 * 60, // 1분
+            gcTime: 1000 * 60 * 10, // 10분
+            retry: 1,
+            refetchOnWindowFocus: false,
+        }
+    }
+})
+
+
+// App.tsx 또는 루트 레이아웃
+
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/query-client';
+
+export default function App() {
+    return (
+        <QueryClientProvider client={queryClient}>
+            <Root />
+        </QueryClientProvider>
+    )
+}
+
+
+Next.js App Router라면 Provider를 별도의 Client Component로 만들어 루트 레이아웃에 등록하면 됩니다.
+
+여기서 설정한 네 가지 옵션을 이해해야 함.
+
+    staleTime : 데이터를 fresh 상태로 유지하는 시간
+    gcTime : 사용하지 않는 캐시를 메모리에 보관하는 시간
+    retry : Query 실패 시 재시도 횟수
+    refetchOnWindowFocus : 브라우저에 다시 포커스가 왔을 때 재요청 여부
+
+
+staleTime : 언제부터 데이터가 오래된 데이터가 되는가?
+gcTime : 사용하지 않는 캐시를 언제 메모리에서 제거하는가?
+
+{
+    staleTime : 60_000,
+    gcTime: 600_000,
+}
+
+캐시 생명주기 예시
+    0초 - 데이터 요청 성공 (Fresh)
+        ...
+    60초 - staleTime 만료 (Stale) - 데이터가 오래된 상태가 됩니다. 그렇다고 즉시 요청하는 것은 아닙니다.
+        ...
+    컴포넌트가 다시 마운트되거나 포커스가 돌아옴
+        - 재요청 조건이 충족되면 백그라운드에서 최신 데이터를 가져옵니다.
+        ...
+    마지막 구독자가 사라진 후 10 분
+        - 캐시가 제거됩니다. (Garbage Collection)
+
+중요한 점은 gcTime이 데이터 요청 성공 시점부터 계산되는 것이 아니라, 해당 Query를 구독하는 컴포넌트가 모두 사라진 시점부터 계산된다는 것입니다.
+
