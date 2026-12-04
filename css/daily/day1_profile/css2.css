@@ -1,0 +1,194 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    font-family:
+        'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva,
+        Verdana, sans-serif;
+}
+
+:root {
+    --primary: #5559bd;
+    --card-background: white;
+
+    --bg: #d6daea;
+    --foreground: #252535;
+    --foreground-secondary: #777888;
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+
+    --card-gap: 12px;
+    --card-padding-sm: 12px;
+    --card-padding-lg: 24px;
+}
+
+body {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    margin: 0;
+
+    background-color: var(--bg);
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+
+    width: min(360px, 100%);
+    min-height: 360px;
+
+    padding: var(--card-padding-sm);
+    border-radius: var(--radius-lg);
+
+    background-color: var(--card-background);
+    box-shadow: 0px 12px 48px 12px #25253550;
+
+    .profile-card__header {
+        display: flex;
+        justify-content: end;
+        align-items: end;
+
+        min-height: 60px;
+        padding: var(--card-padding-sm);
+        border-radius: var(--radius-md);
+
+        background-color: var(--primary);
+
+        .membership {
+            font-size: small;
+            text-transform: uppercase;
+            color: #1f204f;
+        }
+    }
+
+    .profile-card__identity {
+        display: flex;
+        flex-direction: column;
+        gap: var(--card-gap);
+
+        .avatar {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+
+            .img {
+                display: grid;
+                place-items: center;
+
+                width: 48px;
+                height: 48px;
+
+                border-radius: var(--radius-full);
+
+                background-color: var(--bg);
+
+                font-weight: bold;
+                color: var(--primary);
+            }
+
+            .live {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+
+                padding: 4px 8px;
+                border-radius: var(--radius-full);
+
+                background-color: rgba(0, 128, 0, 0.276);
+
+                font-size: small;
+                color: green;
+
+                .light {
+                    width: 12px;
+                    height: 12px;
+                    border-radius: var(--radius-full);
+                    background-color: green;
+                }
+            }
+        }
+
+        .bio {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            .name {
+                margin: 8px 0;
+            }
+
+            .role {
+                font-size: small;
+                color: var(--foreground-secondary);
+            }
+
+            .description {
+                font-size: small;
+            }
+        }
+    }
+
+    .profile-card__stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        place-items: center;
+
+        div {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 4px;
+            align-items: center;
+
+            dd {
+                font-weight: bold;
+                text-align: center;
+                margin: auto;
+            }
+
+            dt {
+                font-size: x-small;
+                color: var(--foreground-secondary);
+            }
+        }
+    }
+
+    .profile-card__actions {
+        button {
+            width: 100%;
+            min-height: 48px;
+
+            border: none;
+            border-radius: var(--radius-full);
+            outline: none;
+
+            background-color: var(--primary);
+            box-shadow: none;
+
+            color: white;
+            font-size: large;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                outline 0.2s ease;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0 12px 4px #464ba850;
+            }
+
+            &:focus-visible {
+                outline: 3px solid #000cff;
+                outline-offset: 3px;
+            }
+        }
+    }
+}

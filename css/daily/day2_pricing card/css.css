@@ -1,0 +1,206 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root {
+    --primary: #5559bd;
+    --secondary: #d6daea;
+    --card-background: white;
+
+    --color-primary: #5559bd;
+    --color-background: #dee2ef;
+    --color-surface: #ffffff;
+    --color-border: #e1e3eb;
+    --color-foreground: #252535;
+    --color-foreground-secondary: #777888;
+
+    --foreground: #252535;
+    --foreground-secondary: #777888;
+
+    --border-color: #9fa1a7;
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+
+    --card-gap: 8px;
+    --card-padding-sm: 12px;
+    --card-padding-lg: 24px;
+
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-6: 24px;
+}
+
+body {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    margin: 0;
+    background-color: var(--secondary);
+}
+p {
+    margin: 0;
+}
+
+.pricing-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    width: min(100% - 32px, 340px);
+    min-height: 440px;
+    padding: var(--card-padding-sm);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+
+    background-color: var(--card-background);
+    hr {
+        width: 100%;
+        border-color: var(--foreground-secondary);
+        opacity: 0.3;
+    }
+}
+
+.pricing-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        background-color: var(--secondary);
+        color: var(--primary);
+    }
+    .popularity {
+        border-radius: var(--radius-full);
+        padding: 4px 8px;
+        background-color: rgba(128, 0, 128, 0.2);
+        color: rgb(143, 15, 143);
+        text-transform: uppercase;
+        font-size: small;
+        font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    }
+}
+
+.pricing-card__product {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    .pricing-card__product__title {
+        h2 {
+            margin: 4px 0;
+            color: var(--foreground);
+        }
+        p {
+            margin: 0;
+            color: var(--foreground-secondary);
+            font-size: 0.9rem;
+        }
+    }
+
+    .pricing-card__product__price {
+        font-size: 0.9rem;
+        color: var(--foreground-secondary);
+        span:nth-child(1) {
+            font-size: x-large;
+            font-weight: bold;
+            color: var(--foreground);
+        }
+    }
+
+    .pricing-card_product_detail {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin: 0;
+        padding: 0;
+        color: var(--foreground);
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            svg {
+                width: 20px;
+                height: 20px;
+                /* fill: var(--primary);
+                color: white; */
+                flex-shrink: 0;
+                fill: var(--primary);
+                stroke: var(--card-background);
+            }
+            p {
+                margin: 0;
+            }
+        }
+    }
+}
+.pricing-card__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* margin-top: 12px; */
+    margin-top: auto;
+    padding-top: 12px;
+
+    button {
+        height: 48px;
+        border-radius: var(--radius-md);
+        border: none;
+        background-color: var(--primary);
+        color: var(--card-background);
+        font-size: large;
+        font-weight: bold;
+        cursor: pointer;
+        transition:
+            transform 0.2s ease-in-out,
+            box-shadow 0.2s ease-in-out,
+            background-color 0.2s ease-in-out;
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 8px #5558bd42;
+        }
+        &:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 12px 40px 8px #5558bd13;
+        }
+        &:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+    }
+    p {
+        text-align: center;
+        color: var(--foreground-secondary);
+        margin: 0;
+    }
+}
+
+@keyframes shake-x {
+    0%,
+    100% {
+        transform: rotateZ(0);
+    }
+    20%,
+    60% {
+        transform: rotateZ(5deg);
+    }
+    40%,
+    80% {
+        transform: rotateZ(-5deg);
+    }
+    100% {
+        transform: rotateZ(0);
+    }
+}

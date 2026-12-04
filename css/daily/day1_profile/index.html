@@ -4,186 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>day1_profile</title>
-    <style>
-      :root {
-        --primary: #5559bd;
-        --secondary: #d6daea;
-        --foreground: #252535;
-        --foreground-secondary: #777888;
-        --radius: 48px;
-      }
-      body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 100dvw;
-        height: 100dvh;
-        margin: 0;
-        background: var(--secondary);
-        font-family:
-          'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva,
-          Verdana, sans-serif;
-      }
-
-      .profile_card {
-        display: flex;
-        flex-direction: column;
-
-        justify-content: space-between;
-
-        width: 360px;
-        min-height: 380px;
-
-        background-color: #ffffff;
-
-        border-radius: 36px;
-
-
-        display: flex;
-        flex-direction: column;
-        gap:12px;
-
-        padding:12px;
-
-        box-shadow: 0px 12px 48px 12px #25253537;
-
-        & .badge {
-          text-transform: uppercase;
-          font-size: small;
-        }
-
-        &  .avatar {
-          display: flex;
-          justify-content: space-between;
-          align-items: end;
-
-          & > .img {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            width: 60px;
-            height: 60px;
-
-            background-color: var(--secondary);
-
-            border-radius: 100%;
-
-            color: var(--primary);
-            font-size: larger;
-            font-weight: 600;
-            letter-spacing: 0.2rem;
-          }
-
-          & > .status {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-
-            width: 72px;
-            height: 28px;
-            border-radius: 20px;
-            background-color: rgba(0, 128, 0, 0.233);
-            color: green;
-            & > .light {
-              width: 12px;
-              height: 12px;
-              border-radius: 100%;
-              background-color: rgb(13, 141, 13);
-            }
-          }
-        }
-
-        .bio{
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-
-          & > .name{
-            font-size: larger;
-            font-weight: bold;
-          }
-
-          & > .role{
-            font-size: small;
-            color:var(--foreground-secondary);
-          }
-
-          & > .description{
-            font-size:small;
-          }
-        }
-      }
-
-      .profile_card  .stats{
-        display: grid;
-        grid-template-columns: repeat(3,1fr);
-        place-items: center;
-
-        div{
-          display: flex;
-          flex-direction: column;
-          gap:4px;
-
-          align-items: center;
-
-          & > span:nth-child(1){
-            font-weight: bold;
-          }
-          & > span:nth-child(2){
-            font-size: x-small;
-            color:var(--foreground-secondary)
-          }
-        }
-      }
-
-      .profile_card > .cover {
-        min-height: 60px;
-        background: #5559bd;
-        padding: 12px;
-        border-radius: 24px;
-
-        display: flex;
-        justify-content: end;
-        align-items: end;
-
-        & > .membership {
-          color: #353778;
-        }
-
-      }
-      .profile_card .btn{
-        background-color: var(--primary);
-        border:none;
-        
-        width:100%;
-        min-height: 48px;
-
-        color: white;
-        font-size: large;
-        font-weight: bold;
-
-        border-radius: 48px;
-
-        cursor:pointer;
-        transition: all 0.3s;
-        box-shadow: none;
-
-        &:hover{
-          background: #338a87;
-          transform:scale(1.05);
-          box-shadow: 0 0 12px 4px #338a8754;
-        }
-      }
-    </style>
+    <link href="./css.css" rel="stylesheet" />
   </head>
   <body>
     <div class="profile_card">
       <header class="cover">
         <span class="badge membership">pro member</span>
       </header>
-      
       <div class="avatar">
         <span class="img">MJ</span>
         <span class="status badge"><span class="light"></span>온라인</span>
@@ -200,7 +27,6 @@
       </div>
       <button class="btn Follow_btn">Follow</button>
       </div>
-      
     </div>
   </body>
 </html>
