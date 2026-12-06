@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>account form</title>
+  </head>
+  <link rel="stylesheet" href="./css.css" />
+
+  <body>
+    <article class="account-form">
+      <header class="account-form__header">
+        <svg
+          class="account-form__header__icon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-layers preview-icon"
+        >
+          <path
+            d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+          />
+          <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+          <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+        </svg>
+        <h2>Create an account</h2>
+        <p>Start your 14-day free trial today.</p>
+      </header>
+      <section class="account-form__inputs">
+        <label class="account-form__inputs__full-name">
+          <p>Full name</p>
+          <input type="text" placeholder="John Doe" required />
+        </label>
+        <label class="account-form__inputs__email">
+          <p>Email address</p>
+          <input type="email" placeholder="john@example.com" />
+        </label>
+
+        <label class="account-form__inputs__password">
+          <span>Password</span>
+
+          <div class="account-form__inputs__password__field">
+            <input id="password" type="password" placeholder="Enter your password" minlength="8" />
+            <button
+              type="button"
+              class="account-form__inputs__password__toggle"
+              aria-label="비밀번호 표시"
+              aria-pressed="false"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-eye preview-icon"
+              >
+                <path
+                  d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+                />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </label>
+        <!-- <label class="account-form__inputs__password">
+          <p>Password</p>
+          <input type="password" placeholder="Enter your password" minlength="8" />
+          <label class="account-form__inputs__password__visible">
+            <input type="checkbox" />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-eye preview-icon"
+            >
+              <path
+                d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+              />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </label>
+        </label> -->
+      </section>
+      <footer class="account-form__footer">
+        <label class="account-form__footer__policy">
+          <input type="checkbox" />
+          <p>I agree to the Terms of Service and Privacy Policy.</p>
+        </label>
+        <button type="submit" class="account-form__footer__submit-btn">Create account</button>
+        <div class="account-form__footer__division">
+          <hr />
+          <span>OR</span>
+        </div>
+        <div class="account-form__footer__signin">
+          <p>Already have an account?</p>
+          <a>Sign in</a>
+        </div>
+      </footer>
+    </article>
+  </body>
+  <script>
+    const passwordInput = document.querySelector('#password');
+    const passwordToggle = document.querySelector('.account-form__inputs__password__toggle');
+
+    passwordToggle.addEventListener('click', () => {
+      const isVisible = passwordInput.type === 'text';
+
+      passwordInput.type = isVisible ? 'password' : 'text';
+
+      passwordToggle.setAttribute('aria-pressed', String(!isVisible));
+
+      passwordToggle.setAttribute('aria-label', isVisible ? '비밀번호 표시' : '비밀번호 숨기기');
+    });
+  </script>
+</html>
