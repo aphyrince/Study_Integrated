@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workspace Switcher Dropdown</title>
+  </head>
+  <link rel="stylesheet" href="./css.css" />
+  <body>
+    <article class="workspace-switcher">
+      <section class="workspace-switcher__item workspace-switcher__current">
+        <div class="workspace-switcher__item__icon">A</div>
+        <div class="workspace-switcher__item__info">
+          <h3>Acme Studio</h3>
+          <p>Free Plan</p>
+        </div>
+        <div class="workspace-switcher__current__trigger">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-chevron-right preview-icon"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </div>
+      </section>
+      <section class="workspace-switch__dropdown">
+        <div class="workspace-switch__dropdown__search">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-search preview-icon"
+          >
+            <path d="m21 21-4.34-4.34" />
+            <circle cx="11" cy="11" r="8" />
+          </svg>
+          <input type="text" placeholder="Search workspace..." />
+          <button type="button">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-command preview-icon"
+            >
+              <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+            </svg>
+            K
+          </button>
+        </div>
+        <div class="workspace-switcher__dropdown__yours">
+          <p>your workspaces</p>
+          <ul class="workspace-switcher__dropdown__yours__list">
+            <li class="workspace-switcher__item workspace-switcher__dropdown__yours__list__item">
+              <div class="workspace-switcher__item__icon">A</div>
+              <div class="workspace-switcher__item__info">
+                <h3>Acme Studio</h3>
+                <p>you@example.com</p>
+              </div>
+              <div class="workspace-switcher__item__status">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-check preview-icon"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+            </li>
+            <li class="workspace-switcher__item workspace-switcher__dropdown__yours__list__item">
+              <div class="workspace-switcher__item__icon color-success">D</div>
+              <div class="workspace-switcher__item__info">
+                <h3>Design Team</h3>
+                <p>team@example.com</p>
+              </div>
+              <div class="workspace-switcher__item__status">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-check preview-icon"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+            </li>
+            <li class="workspace-switcher__item workspace-switcher__dropdown__yours__list__item">
+              <div class="workspace-switcher__item__icon color-warning">P</div>
+              <div class="workspace-switcher__item__info">
+                <h3>Personal Space</h3>
+                <p>personal@example.com</p>
+              </div>
+              <div class="workspace-switcher__item__status">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-check preview-icon"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <hr />
+        <div class="workspace-switcher__dropdown__create">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-plus preview-icon"
+          >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          <p>Create workspace</p>
+        </div>
+        <div class="workspace-switcher__dropdown__setting">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-settings preview-icon"
+          >
+            <path
+              d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <p>Workspace settings</p>
+        </div>
+      </section>
+    </article>
+  </body>
+  <script>
+    const workspaceSwitcher = document.querySelector('.workspace-switcher__current');
+    const workspaceSwitcherDropdown = document.querySelector('.workspace-switch__dropdown');
+    const workspaceSwitchertrigger = document.querySelector(
+      '.workspace-switcher__current__trigger',
+    );
+
+    workspaceSwitcher.addEventListener('click', () => {
+      workspaceSwitcherDropdown.classList.toggle('active');
+      workspaceSwitchertrigger.classList.toggle('active');
+    });
+
+    const workspaceSwitcherDropdownItems = document.querySelectorAll(
+      '.workspace-switcher__dropdown__yours__list__item',
+    );
+
+    workspaceSwitcherDropdownItems.forEach((item) =>
+      item.addEventListener('click', () => {
+        if (item.classList.contains('active')) return;
+        workspaceSwitcherDropdownItems.forEach((item) => item.classList.remove('active'));
+        item.classList.toggle('active');
+      }),
+    );
+  </script>
+</html>
