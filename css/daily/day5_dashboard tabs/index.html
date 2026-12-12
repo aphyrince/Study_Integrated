@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Tabs</title>
+    <link rel="stylesheet" href="./css.css" />
+  </head>
+  <body>
+    <article class="dashboard">
+      <header class="dashboard__header">
+        <h2>Project Alpha</h2>
+        <p>Project workspace · Updated 2 hours ago</p>
+        <div class="dashboard__header__status-badge">Active</div>
+      </header>
+      <hr />
+      <div class="dashboard__tab-list" role="tablist">
+        <button type="button" role="tab" class="dashboard__tab-list__tab-btn active">
+          Overview
+        </button>
+        <button type="button" role="tab" class="dashboard__tab-list__tab-btn">Members</button>
+        <button type="button" role="tab" class="dashboard__tab-list__tab-btn">Settings</button>
+      </div>
+      <hr />
+      <section class="dashboard__content dashboard__content__overview active" role="tabpanel">
+        <header class="dashboard__content__header dashboard__content__overview__header">
+          <p>project overview</p>
+          <h2>Your project at a glance</h2>
+        </header>
+        <div class="dashboard__content__overview__statistics">
+          <div class="dashboard__content__overview__statistics__total-tasks">
+            <p>Total tasks</p>
+            <h1>128</h1>
+            <span>↑ 12% this month</span>
+          </div>
+          <div class="dashboard__content__overview__statistics__total-completed">
+            <p>Completed</p>
+            <h1>96</h1>
+            <span>75% completion</span>
+          </div>
+        </div>
+        <div class="dashboard__content__overview__progress">
+          <div class="dashboard__content__overview__progress__info">
+            <p>Project progress</p>
+            <span>75%</span>
+          </div>
+          <div class="dashboard__content__overview__progress__bar" />
+        </div>
+      </section>
+      <section class="dashboard__content dashboard__content__member" role="tabpanel"></section>
+      <section class="dashboard__content dashboard__content__settings" role="tabpanel"></section>
+    </article>
+  </body>
+  <script>
+    const dashboardTabBtns = document.querySelectorAll('.dashboard__tab-list__tab-btn');
+    const dashboards = document.querySelectorAll('.dashboard__content');
+
+    dashboardTabBtns.forEach((tabBtn, idx) =>
+      tabBtn.addEventListener('click', () => {
+        if (tabBtn.classList.contains('active')) return;
+        dashboardTabBtns.forEach((item) => item.classList.remove('active'));
+        dashboards.forEach((item) => item.classList.remove('active'));
+        tabBtn.classList.toggle('active');
+        dashboards[idx].classList.toggle('active');
+      }),
+    );
+  </script>
+</html>
