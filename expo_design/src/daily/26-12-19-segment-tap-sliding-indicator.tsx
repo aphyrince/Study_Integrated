@@ -5,6 +5,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const tapMenuList = ['일간', '주간', '월간'];
+const INDICATOR_INSET = 4;
+const SPRING_CONFIG = {
+    stiffness: 320,
+    damping: 28,
+    mass: 0.8,
+} as const;
 
 export default function SlidingIndicator() {
     const [selected, setSelected] = useState(0);
@@ -14,15 +20,16 @@ export default function SlidingIndicator() {
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: slideIdx.value * itemWidth.value }],
+        width: Math.max(0, itemWidth.value - INDICATOR_INSET * 2),
     }));
 
     const handleLayout = useCallback((e: LayoutChangeEvent) => {
-        itemWidth.value = e.nativeEvent.layout.width;
+        itemWidth.value = e.nativeEvent.layout.width / tapMenuList.length;
     }, []);
 
     const handlePressTab = useCallback((idx: number) => {
         setSelected(idx);
-        slideIdx.value = withSpring(idx);
+        slideIdx.value = withSpring(idx, SPRING_CONFIG);
     }, []);
 
     return (
@@ -34,11 +41,15 @@ export default function SlidingIndicator() {
                     <Text className='text-3xl font-bold'>학습 기록</Text>
                 </View>
                 {/* Indicator */}
-                <View className='flex-row justify-around items-center w-full h-12 bg-gray-200 rounded-xl'>
+                <View
+                    className='flex-row items-center w-full h-12 bg-gray-200 rounded-xl'
+                    onLayout={handleLayout}
+                >
                     {tapMenuList.map((item, idx) => (
                         <TouchableOpacity
-                            onLayout={handleLayout}
                             key={item}
+                            accessibilityRole='tab'
+                            accessibilityState={{ selected: selected === idx }}
                             className={cn('flex-1 justify-center z-50 h-full')}
                             onPress={() => {
                                 handlePressTab(idx);
@@ -46,7 +57,7 @@ export default function SlidingIndicator() {
                         >
                             <Text
                                 className={cn(
-                                    'text-center color-black',
+                                    'text-center color-black font-medium',
                                     selected !== idx && 'opacity-50',
                                 )}
                             >
@@ -55,8 +66,9 @@ export default function SlidingIndicator() {
                         </TouchableOpacity>
                     ))}
                     <Animated.View
-                        className='absolute top-1 bottom-1 left-1 z-10 w-[31.5%] rounded-lg bg-white shadow-md shadow-black/30'
+                        className='absolute top-1 bottom-1 left-1 z-10 rounded-lg bg-white shadow-md shadow-black/30'
                         style={animatedStyle}
+                        pointerEvents='none'
                     />
                 </View>
             </View>
