@@ -1,5 +1,5 @@
-import SlidingIndicator from '@/daily/26-12-19-segment-tap-sliding-indicator';
+import LivingButton from '@/daily/26_12_23_눌림 반응이 살아 있는 버튼';
 
 export default function Index() {
-    return <SlidingIndicator />;
+    return <LivingButton />;
 }
